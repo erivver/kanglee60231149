@@ -1,0 +1,529 @@
+:root {
+  /* 피그마 원본의 디자인 좌표계입니다. */
+  --stage-width: 1440px;
+  --stage-height: 900px;
+  --paper: #fdfdfd;
+  --ink: #18234a;
+  --orange: #ed7535;
+  --fade-time: 550ms;
+  --approach-time: 850ms;
+  --crossfade-time: 480ms;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  word-break: keep-all;
+}
+
+p,
+h1,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 5px;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.poster,
+.screening {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.design-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--stage-width);
+  height: var(--stage-height);
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+}
+
+.ride,
+.ride-poster,
+.screening video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.ride,
+.ride-poster {
+  transform-origin: calc(50% + 27px * var(--ride-scale, 1))
+    calc(50% - 24px * var(--ride-scale, 1));
+  transition: transform var(--approach-time) cubic-bezier(0.33, 0.17, 0.24, 1);
+}
+
+.is-approaching .ride,
+.is-approaching .ride-poster {
+  transform: translate(-1.5%, -2%) scale(1.85);
+}
+
+.is-riding .ride-poster {
+  visibility: hidden;
+}
+
+/* iOS 및 macOS WebKit에서 장식용 영상 위에 기본 재생 UI가 겹치지 않게 합니다. */
+video::-webkit-media-controls {
+  display: none !important;
+}
+
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+}
+
+.poster-fade {
+  position: absolute;
+  pointer-events: none;
+}
+
+.visit-fade {
+  top: 241px;
+  left: 19px;
+  width: 401px;
+  height: 209px;
+  background: rgba(253, 253, 253, 0.87);
+  filter: blur(12.5px);
+}
+
+.poster-copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.poster-layout {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.poster-layout,
+.rider-guide {
+  transition: opacity 420ms ease;
+}
+
+.is-approaching .poster-layout,
+.is-approaching .rider-guide,
+.is-screening:not(.is-returning) .poster-layout,
+.is-screening:not(.is-returning) .rider-guide {
+  opacity: 0;
+}
+
+.ride-interaction {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--stage-width);
+  height: var(--stage-height);
+  transform: translate(-50%, -50%) scale(var(--ride-scale, 1));
+  pointer-events: none;
+}
+
+#open-screening {
+  position: absolute;
+  top: 317px;
+  left: 510px;
+  width: 387px;
+  height: 500px;
+  padding: 0;
+  pointer-events: auto;
+}
+
+.wordmark {
+  position: absolute;
+  top: 28.75px;
+  left: 50.68px;
+  display: block;
+  width: 852px;
+  height: 159px;
+}
+
+.wordmark svg {
+  display: block;
+  overflow: hidden;
+}
+
+.wordmark-sweep {
+  transform: translateX(904px);
+}
+
+.wordmark-trail {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 5px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  opacity: 0;
+}
+
+.subtitle {
+  position: absolute;
+  top: 206.94px;
+  left: 47.82px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.subtitle img {
+  display: block;
+}
+
+.subtitle-tagline {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage:not(.is-intro-complete) .wordmark-sweep {
+    animation: draw-wordmark 3s linear both;
+  }
+
+  .stage:not(.is-intro-complete) .wordmark-trail {
+    animation: draw-trail 3s ease-out both;
+  }
+
+  .stage:not(.is-intro-complete) .subtitle {
+    animation: reveal-subtitle 480ms cubic-bezier(0.2, 0.72, 0.24, 1) 2.2s both;
+  }
+
+  .stage:not(.is-intro-complete)
+    :is(.visit-fade, .visit-information, .poster-information) {
+    animation: reveal-information 540ms ease-out 2.46s both;
+  }
+}
+
+@keyframes draw-wordmark {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.65);
+  }
+  11.67% {
+    transform: translateX(36px);
+    animation-timing-function: cubic-bezier(0.16, 0.7, 0.45, 1);
+  }
+  40% {
+    transform: translateX(413px);
+    animation-timing-function: ease-out;
+  }
+  55% {
+    transform: translateX(540px);
+    animation-timing-function: cubic-bezier(0.58, 0.04, 0.83, 0.78);
+  }
+  73.33%,
+  100% {
+    transform: translateX(904px);
+  }
+}
+
+@keyframes draw-trail {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  12%,
+  59% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  73.33%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes reveal-subtitle {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes reveal-information {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rider-guide {
+  position: absolute;
+  z-index: 2;
+  bottom: clamp(16px, 3vh, 32px);
+  left: clamp(16px, 3.05vw, 52px);
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(13px, 1.1vw, 17px);
+  font-weight: 700;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+#open-screening:focus-visible {
+  outline: none;
+}
+
+.poster:has(#open-screening:focus-visible) .rider-guide {
+  outline: 2px solid var(--orange);
+  outline-offset: 5px;
+}
+
+.is-approaching .ride-interaction {
+  visibility: hidden;
+}
+
+.playback-status {
+  position: absolute;
+  z-index: 2;
+  bottom: 20px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 6px;
+  color: white;
+  background: var(--ink);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.playback-status:empty {
+  display: none;
+}
+
+.visit-information {
+  position: absolute;
+  left: 44px;
+  border-top: 1px solid #413f4c;
+}
+
+.visit-information {
+  top: 266px;
+  width: 337px;
+  height: 197px;
+  color: #413f4c;
+}
+
+.visit-information dt,
+.poster-information dt {
+  color: #626a7e;
+  font-weight: 700;
+}
+
+.visit-information dt {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.visit-date dt {
+  position: absolute;
+  top: 10px;
+}
+
+.date-range,
+.date-hours,
+.credit-contact dd,
+.credit-site dd {
+  font-family: Inter, "Avenir Next", "Helvetica Neue", sans-serif;
+  white-space: nowrap;
+}
+
+.date-range {
+  position: absolute;
+  top: 31px;
+  font-size: 35px;
+  font-weight: 700;
+  line-height: 42px;
+}
+
+.date-hours {
+  position: absolute;
+  top: 79px;
+  color: #39425e;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.visit-location,
+.visit-admission {
+  position: absolute;
+  width: 100%;
+}
+
+.visit-location {
+  top: 115px;
+  height: 40px;
+  border-top: 1px solid #b9bfcc;
+}
+
+.visit-location dt {
+  position: absolute;
+  top: 13px;
+}
+
+.visit-location dd,
+.visit-admission dd {
+  position: absolute;
+  left: 42px;
+  white-space: nowrap;
+}
+
+.visit-location dd {
+  top: 9px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.visit-admission {
+  top: 166px;
+}
+
+.visit-admission dt {
+  position: absolute;
+  top: 2px;
+}
+
+.visit-admission dd {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.poster-information {
+  position: absolute;
+  top: 680px;
+  left: 1182px;
+  width: 220px;
+  color: #464451;
+}
+
+.poster-information dl > div {
+  position: relative;
+  height: 34px;
+  white-space: nowrap;
+}
+
+.poster-information dt {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  font-size: 11px;
+  line-height: 13px;
+}
+
+.poster-information dd {
+  position: absolute;
+  left: 39px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+.poster-information .credit-contact dd,
+.poster-information .credit-site dd {
+  font-weight: 500;
+}
+
+.poster-information .credit-site dd {
+  left: 53px;
+}
+
+.screening {
+  z-index: 2;
+  visibility: hidden;
+  opacity: 0;
+  background: #10152a;
+  pointer-events: none;
+  transition: opacity var(--crossfade-time) ease-in-out;
+}
+
+.screening-return {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+
+.screening-return:focus-visible {
+  outline-offset: -6px;
+}
+
+.is-screening .screening {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.is-approaching .screening {
+  visibility: visible;
+}
+
+.is-screening.is-returning .screening {
+  opacity: 0;
+  transition: opacity var(--fade-time) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --fade-time: 1ms;
+    --approach-time: 1ms;
+    --crossfade-time: 1ms;
+  }
+  .is-approaching .ride,
+  .is-approaching .ride-poster {
+    transform: none;
+  }
+  .poster-layout,
+  .rider-guide {
+    transition-duration: 1ms;
+  }
+}
